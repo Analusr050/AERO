@@ -1,9 +1,7 @@
-const BASE_URL = process.env.WEBHOOK_URL ?? "http://localhost:3000/api/webhook";
+// Keyla Araújo
+// Realizar os primeiros testes reais enviando mensagens do celular pessoal para o bot.
 
-/**
- * @param numeroRemetente
- * @param textoMensagem
- */
+const BASE_URL = process.env.WEBHOOK_URL ?? "http://localhost:3000/api/webhook";
 
 function montarPayload(numeroRemetente, textoMensagem) {
   return {
@@ -38,10 +36,9 @@ function montarPayload(numeroRemetente, textoMensagem) {
 }
 
 async function simularMensagem(label, numeroRemetente, textoMensagem) {
-  console.log(`\n${"─".repeat(60)}`);
-  console.log(` TESTE: ${label}`);
-  console.log(`   De: ${numeroRemetente}`);
-  console.log(`   Texto: "${textoMensagem}"`);
+  console.log(`[TESTE] ${label}`);
+  console.log(`De: ${numeroRemetente}`);
+  console.log(`Texto: "${textoMensagem}"`);
 
   const payload = montarPayload(numeroRemetente, textoMensagem);
 
@@ -52,23 +49,29 @@ async function simularMensagem(label, numeroRemetente, textoMensagem) {
       body: JSON.stringify(payload),
     });
 
+    const contentType = resposta.headers.get("content-type") ?? "";
+    if (!contentType.includes("application/json")) {
+      console.log(`Status HTTP: ${resposta.status}`);
+      console.log("Aviso: resposta do servidor nao e JSON.");
+      return;
+    }
+
     const corpo = await resposta.json();
-    const icone = resposta.ok ? "✅" : "❌";
-    console.log(`   ${icone} Status HTTP: ${resposta.status}`);
-    console.log(`   Resposta do servidor:`, corpo);
+    console.log(`Status HTTP: ${resposta.status}`);
+    console.log("Resposta do servidor:", corpo);
   } catch (erro) {
-    console.error(`   Falha na requisição:`, erro.message);
-    console.error(`      Certifique-se de que o servidor está rodando em ${BASE_URL}`);
+    console.error("Falha na requisicao:", erro.message);
+    console.error(`Certifique-se de que o servidor esta rodando em ${BASE_URL}`);
   }
 }
 
 async function rodarTestes() {
-  console.log("AERO — Suite de Testes do Fluxo MVP");
+  console.log("AERO - Suite de Testes do Fluxo MVP");
   console.log(`Webhook URL: ${BASE_URL}`);
-  console.log(`${new Date().toLocaleString("pt-BR")}`);
+  console.log(`Data e hora: ${new Date().toLocaleString("pt-BR")}`);
 
   await simularMensagem(
-    "Primeira mensagem — deve receber saudação + link do cardápio",
+    "Primeira mensagem - deve receber saudacao e link do cardapio",
     "5511991234567",
     "oi",
   );
@@ -76,19 +79,19 @@ async function rodarTestes() {
   await new Promise((r) => setTimeout(r, 300));
 
   await simularMensagem(
-    "Confirmação de pedido — deve registrar e notificar proprietário",
+    "Confirmacao de pedido - deve registrar e notificar proprietario",
     "5511991234567",
     "quero confirmar meu pedido",
   );
 
   await new Promise((r) => setTimeout(r, 300));
 
-  await simularMensagem("Saudação com novo número", "5521988887777", "olá");
+  await simularMensagem("Saudacao com novo numero", "5521988887777", "olá");
 
   await new Promise((r) => setTimeout(r, 300));
 
   await simularMensagem(
-    'Confirmação com "sim" — deve aceitar como confirmação',
+    'Confirmacao com "sim" - deve aceitar como confirmacao',
     "5521988887777",
     "sim",
   );
@@ -96,7 +99,7 @@ async function rodarTestes() {
   await new Promise((r) => setTimeout(r, 300));
 
   await simularMensagem(
-    "Saudação — novo número para testar palavra inválida",
+    "Saudacao - novo numero para testar palavra invalida",
     "5531977776666",
     "boa tarde",
   );
@@ -104,15 +107,14 @@ async function rodarTestes() {
   await new Promise((r) => setTimeout(r, 300));
 
   await simularMensagem(
-    "Palavra inválida — deve receber mensagem de instrução",
+    "Palavra invalida - deve receber mensagem de instrucao",
     "5531977776666",
-    "não sei o que fazer",
+    "nao sei o que fazer",
   );
 
   await new Promise((r) => setTimeout(r, 300));
 
-  console.log(`\n${"─".repeat(60)}`);
-  console.log(' TESTE: Payload inválido — deve retornar status "ignorado"');
+  console.log("[TESTE] Payload invalido - deve retornar status ignorado");
   try {
     const resposta = await fetch(BASE_URL, {
       method: "POST",
@@ -120,14 +122,13 @@ async function rodarTestes() {
       body: JSON.stringify({ object: "outro_sistema", entry: [] }),
     });
     const corpo = await resposta.json();
-    console.log(`   ✅ Status HTTP: ${resposta.status}`);
-    console.log(`   Resposta:`, corpo);
+    console.log(`Status HTTP: ${resposta.status}`);
+    console.log("Resposta:", corpo);
   } catch (erro) {
-    console.error("   ❌", erro.message);
+    console.error("Erro no teste de payload invalido:", erro.message);
   }
 
-  console.log(`\n${"─".repeat(60)}`);
-  console.log(" TESTE: GET Webhook — Handshake de verificação da Meta");
+  console.log("[TESTE] GET Webhook - Handshake de verificacao da Meta");
   const verifyToken = process.env.VERIFY_TOKEN ?? "meu_token_secreto";
   const urlHandshake = new URL(BASE_URL);
   urlHandshake.searchParams.set("hub.mode", "subscribe");
@@ -136,18 +137,13 @@ async function rodarTestes() {
   try {
     const resposta = await fetch(urlHandshake.toString(), { method: "GET" });
     const corpo = await resposta.text();
-    const icone = resposta.ok ? "✅" : "❌";
-    console.log(`   ${icone} Status HTTP: ${resposta.status}`);
-    console.log(`   Challenge retornado: "${corpo}"`);
+    console.log(`Status HTTP: ${resposta.status}`);
+    console.log(`Challenge retornado: "${corpo}"`);
   } catch (erro) {
-    console.error("   ❌", erro.message);
+    console.error("Erro no handshake:", erro.message);
   }
 
-  console.log(`\n${"═".repeat(60)}`);
-  console.log(" Todos os testes executados!");
-  console.log("   Verifique os logs do servidor Next.js para confirmar");
-  console.log("   o processamento e os envios simulados à API do WhatsApp.");
-  console.log(`${"═".repeat(60)}\n`);
+  console.log("Todos os testes executados.");
 }
 
 rodarTestes();

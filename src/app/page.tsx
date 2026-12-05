@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function Home() {
   return (
-    <main className="pagina">
+    <main className="pagina" id="conteudo">
       <section className="hero">
         <span className="etiqueta">AERO</span>
         <h1>Atendimento automático no WhatsApp, com histórico em tempo real.</h1>
@@ -14,6 +14,9 @@ export default function Home() {
         <div className="acoes">
           <Link className="botao primario" href="/historico">
             Abrir painel de conversas
+          </Link>
+          <Link className="botao" href="/dashboard">
+            Dashboard de gestão
           </Link>
           <a className="botao" href="/api/health">
             Status da API

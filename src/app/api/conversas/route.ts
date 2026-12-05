@@ -34,8 +34,14 @@ export async function GET(request: Request) {
     ]);
 
     const emOrdemCronologica = apos > 0 ? mensagens : [...mensagens].reverse();
-    const recebidas = porDirecao.find((linha) => linha.direcao === "RECEBIDA")?._count._all ?? 0;
-    const enviadas = porDirecao.find((linha) => linha.direcao === "ENVIADA")?._count._all ?? 0;
+    const recebidas =
+      porDirecao.find(
+        (linha: { direcao: string; _count: { _all: number } }) => linha.direcao === "RECEBIDA",
+      )?._count._all ?? 0;
+    const enviadas =
+      porDirecao.find(
+        (linha: { direcao: string; _count: { _all: number } }) => linha.direcao === "ENVIADA",
+      )?._count._all ?? 0;
 
     return NextResponse.json({
       mensagens: emOrdemCronologica.map(paraMensagemHistorico),
