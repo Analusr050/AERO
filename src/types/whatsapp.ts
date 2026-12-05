@@ -1,7 +1,7 @@
-// 👩‍💻 Ana Luíza
+// Ana Luíza
 // Criar parser simplificado para extrair remetente e texto do payload JSON do WhatsApp.
 //
-// 🧑‍💻 Keyla Araújo
+// Keyla Araújo
 // Definir contrato do JSON de mensagens do MVP (saudação, opções e despedida).
 
 export interface MensagemTextoPayload {
@@ -24,12 +24,33 @@ export interface WhatsAppTextoRecebido {
   body: string;
 }
 
+/** Clique em botão de resposta rápida. */
+export interface WhatsAppBotaoRespondido {
+  id: string;
+  title: string;
+}
+
+/** Item escolhido em uma lista interativa. */
+export interface WhatsAppItemListaRespondido {
+  id: string;
+  title: string;
+  description?: string;
+}
+
+export interface WhatsAppRespostaInterativa {
+  type: "button_reply" | "list_reply";
+  button_reply?: WhatsAppBotaoRespondido;
+  list_reply?: WhatsAppItemListaRespondido;
+}
+
 export interface WhatsAppMensagem {
   from: string;
   id: string;
   timestamp: string;
-  type: "text" | "image" | "audio" | "document" | "interactive" | "button";
+  type: "text" | "image" | "audio" | "document" | "interactive" | "button" | "sticker";
   text?: WhatsAppTextoRecebido;
+  interactive?: WhatsAppRespostaInterativa;
+  button?: { text: string; payload: string };
 }
 
 export interface WhatsAppMetadata {
@@ -58,9 +79,16 @@ export interface WhatsAppWebhookPayload {
   entry: WhatsAppEntry[];
 }
 
+/** Classificação da entrada usada pela máquina de estados. */
+export type TipoMensagemRecebida = "texto" | "interativo" | "nao_suportado";
+
 export interface DadosMensagemRecebida {
   remetente: string;
   texto: string;
   mensagemId: string;
   timestamp: string;
+  tipo: TipoMensagemRecebida;
+  /** Tipo original informado pela Meta (text, audio, image, sticker…). */
+  tipoOriginal: string;
+  statusPedido?: string;
 }

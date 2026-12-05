@@ -3,14 +3,20 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AERO — Atendimento Inteligente",
-  description: "Assistente Eletrônico de Respostas Otimizadas",
+  title: "AERO — Atendimento inteligente no WhatsApp",
+  description:
+    "Assistente Eletrônico de Respostas Otimizadas: bot de pedidos no WhatsApp com histórico em tempo real.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR">
-      <body>{children}</body>
+      <body>
+        <a className="pular-para-conteudo" href="#conteudo">
+          Pular para o conteúdo
+        </a>
+        {children}
+      </body>
     </html>
   );
 }

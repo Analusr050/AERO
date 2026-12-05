@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function HistoricoPage() {
   return (
-    <main className="pagina">
+    <main className="pagina" id="conteudo">
       <header className="cabecalho">
         <div>
           <Link className="voltar" href="/">

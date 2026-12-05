@@ -3,13 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "postinstall": "prisma generate",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "biome check .",
     "format": "biome format --write ./src",
-    "verificar": "node --env-file-if-exists=.env scripts/verificar-historico.mjs",
-    "test:historico": "node --env-file-if-exists=.env tests/historico.test.mjs"
+    "verificar": "node scripts/verificar-historico.mjs",
+    "seed": "node scripts/seed-demo.mjs",
+    "test:historico": "node tests/historico.test.mjs",
+    "demo": "node scripts/demonstracao-mvp.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
@@ -24,6 +27,9 @@
     "@types/react-dom": "^19.3.0",
     "prisma": "^6.19.3",
     "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=20"
   },
   "allowScripts": {
     "@prisma/client@6.19.3": true,

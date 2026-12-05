@@ -220,7 +220,7 @@ export default function PainelConversas() {
       </div>
 
       {erro && (
-        <div className="alerta">
+        <div className="alerta" role="alert">
           Não foi possível atualizar o histórico ({erro}). Nova tentativa em instantes…
         </div>
       )}

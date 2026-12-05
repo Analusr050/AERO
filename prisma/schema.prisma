@@ -32,3 +32,116 @@ model Mensagem {
   @@index([usuarioId, criadaEm])
   @@index([criadaEm])
 }
+
+// ---------- Modelo completo (diagrama Entidade-Relacionamento) ----------
+
+/// PLANOS — assinatura comercial de cada estabelecimento.
+model Plano {
+  id               Int               @id @default(autoincrement())
+  nome             String
+  valorMensal      Decimal           @db.Decimal(10, 2)
+  criadoEm         DateTime          @default(now())
+  estabelecimentos Estabelecimento[]
+}
+
+/// ESTABELECIMENTOS — cliente do SaaS (a loja atendida pelo bot).
+model Estabelecimento {
+  id                   Int              @id @default(autoincrement())
+  planoId              Int
+  nome                 String
+  telefoneProprietario String
+  linkCardapio         String
+  criadoEm             DateTime         @default(now())
+
+  plano        Plano            @relation(fields: [planoId], references: [id])
+  configuracao ConfiguracaoBot?
+  conversas    Conversa[]
+  pedidos      Pedido[]
+
+  @@index([planoId])
+}
+
+/// CONFIGURACOES_BOT — textos e regras editáveis pelo proprietário.
+model ConfiguracaoBot {
+  id                    Int      @id @default(autoincrement())
+  estabelecimentoId     Int      @unique
+  mensagemBoasVindas    String
+  mensagemConfirmacao   String
+  mensagemInstrucao     String
+  palavrasConfirmacao   String[]
+  tempoExpiracaoMinutos Int      @default(60)
+
+  estabelecimento Estabelecimento @relation(fields: [estabelecimentoId], references: [id])
+}
+
+/// CONVERSAS — sessão de atendimento por telefone do cliente.
+model Conversa {
+  id                Int      @id @default(autoincrement())
+  estabelecimentoId Int
+  telefoneCliente   String
+  estadoAtual       String   @default("INICIAL")
+  ultimaInteracao   DateTime @default(now())
+  criadaEm          DateTime @default(now())
+
+  estabelecimento Estabelecimento @relation(fields: [estabelecimentoId], references: [id])
+  logs            LogConversa[]
+
+  @@unique([estabelecimentoId, telefoneCliente])
+  @@index([ultimaInteracao])
+  @@index([estadoAtual])
+}
+
+/// PEDIDOS — pedido confirmado pelo cliente, com status rastreável.
+model Pedido {
+  id                Int      @id @default(autoincrement())
+  estabelecimentoId Int
+  telefoneCliente   String
+  status            String   @default("PENDENTE")
+  confirmadoEm      DateTime @default(now())
+  atualizadoEm      DateTime @updatedAt
+
+  estabelecimento Estabelecimento         @relation(fields: [estabelecimentoId], references: [id])
+  historico       HistoricoStatusPedido[]
+
+  @@index([estabelecimentoId, status])
+  @@index([telefoneCliente, confirmadoEm])
+  @@index([confirmadoEm])
+}
+
+/// LOGS_CONVERSAS — auditoria de cada transição da máquina de estados.
+model LogConversa {
+  id             Int      @id @default(autoincrement())
+  conversaId     Int
+  estadoAnterior String
+  estadoNovo     String
+  dataHora       DateTime @default(now())
+
+  conversa Conversa @relation(fields: [conversaId], references: [id])
+
+  @@index([conversaId, dataHora])
+}
+
+/// LOG_ERROS — auditoria de falhas técnicas (webhook, dashboard, envio).
+model LogErro {
+  id       Int      @id @default(autoincrement())
+  origem   String
+  mensagem String
+  detalhe  String?
+  criadoEm DateTime @default(now())
+
+  @@index([criadoEm])
+  @@index([origem, criadoEm])
+}
+
+/// HISTORICO_STATUS_PEDIDO — rastreabilidade das mudanças de status.
+model HistoricoStatusPedido {
+  id             Int      @id @default(autoincrement())
+  pedidoId       Int
+  statusAnterior String
+  statusNovo     String
+  dataHora       DateTime @default(now())
+
+  pedido Pedido @relation(fields: [pedidoId], references: [id])
+
+  @@index([pedidoId, dataHora])
+}
